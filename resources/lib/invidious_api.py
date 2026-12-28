@@ -154,6 +154,8 @@ class InvidiousAPIClient:
         # in a dict entry "videos".
         if "videos" in data:
             data = data["videos"]
+        elif "playlists" in data:
+            data = data["playlists"]
 
         for item in data:
             # Playlist videos do not have the 'type' attribute
@@ -244,10 +246,18 @@ class InvidiousAPIClient:
         return response.json()
 
     def fetch_channel_list(self, channel_id):
-
-
-
         response = self._make_get_request(f"channels/{channel_id}/videos")
+        return self._parse_list_response(response)
+
+    def fetch_channel_streams(self, channel_id, sort_by="newest"):
+        response = self._make_get_request(
+            f"channels/{channel_id}/streams",
+            params={"sort_by": sort_by},
+        )
+        return self._parse_list_response(response)
+
+    def fetch_channel_playlists(self, channel_id):
+        response = self._make_get_request(f"channels/{channel_id}/playlists")
         return self._parse_list_response(response)
 
     def fetch_playlist_list(self, playlist_id, page: int = 1):
