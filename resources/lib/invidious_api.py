@@ -147,15 +147,23 @@ class InvidiousAPIClient:
 
         # Extract the continuation token from the response if present.
         continuation = None
-        if "continuation" in data:
-            continuation = data["continuation"]
+        if isinstance(data, dict):
+            if "continuation" in data:
+                continuation = data["continuation"]
 
-        # If a channel or playlist is opened, the videos are packaged
-        # in a dict entry "videos".
-        if "videos" in data:
-            data = data["videos"]
-        elif "playlists" in data:
-            data = data["playlists"]
+            # If a channel or playlist is opened, the videos are packaged
+            # in a dict entry "videos".
+            if "videos" in data:
+                data = data["videos"]
+                if not continuation:
+                    continuation = len(data) > 0
+            elif "playlists" in data:
+                data = data["playlists"]
+                if not continuation:
+                    continuation = len(data) > 0
+        else:
+            # Page-based endpoints (feed) return a JSON array.
+            continuation = len(data) > 0
 
         for item in data:
             # Playlist videos do not have the 'type' attribute
@@ -227,6 +235,7 @@ class InvidiousAPIClient:
                     xbmc.LOGWARNING,
                 )
 
+        if continuation:
             yield VideoSearchContinuation("continuation", "Next Page", continuation)
 
 
@@ -245,19 +254,28 @@ class InvidiousAPIClient:
 
         return response.json()
 
-    def fetch_channel_list(self, channel_id):
-        response = self._make_get_request(f"channels/{channel_id}/videos")
+    def fetch_channel_list(self, channel_id, continuation=None):
+        params = {}
+        if continuation:
+            params["continuation"] = continuation
+        response = self._make_get_request(f"channels/{channel_id}/videos", params=params)
         return self._parse_list_response(response)
 
-    def fetch_channel_streams(self, channel_id, sort_by="newest"):
+    def fetch_channel_streams(self, channel_id, continuation=None, sort_by="newest"):
+        params = {"sort_by": sort_by}
+        if continuation:
+            params["continuation"] = continuation
         response = self._make_get_request(
             f"channels/{channel_id}/streams",
-            params={"sort_by": sort_by},
+            params=params,
         )
         return self._parse_list_response(response)
 
-    def fetch_channel_playlists(self, channel_id):
-        response = self._make_get_request(f"channels/{channel_id}/playlists")
+    def fetch_channel_playlists(self, channel_id, continuation=None):
+        params = {}
+        if continuation:
+            params["continuation"] = continuation
+        response = self._make_get_request(f"channels/{channel_id}/playlists", params=params)
         return self._parse_list_response(response)
 
     def fetch_playlist_list(self, playlist_id, page: int = 1):

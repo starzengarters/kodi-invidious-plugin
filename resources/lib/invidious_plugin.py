@@ -111,10 +111,13 @@ class InvidiousPlugin:
         xbmcplugin.endOfDirectory(self.addon_handle)
 
     def display_search_results(self, results: Iterator[invidious_api.InvidiousApiResponseType]):
+        continuation_token = None
         for result in results:
             if result.type not in ["video", "channel", "playlist", "continuation"]:
                 raise RuntimeError("unknown result type " + result.type)
             if result.type == "continuation":
+                if result.continuation:
+                    continuation_token = result.continuation
                 continue
 
 
@@ -151,15 +154,21 @@ class InvidiousPlugin:
                 if not result.isListed:
                     url = self.build_url("view_user_playlist", playlist_id=result.id)
                 self.add_directory_item(url=url, listitem=list_item, isFolder=True)
-        actionsWithNextPage = ["user_feed", "view_playlist", "view_channel_videos", "view_channel_streams", "view_channel_playlists", "view_user_playlist"]
+        actionsWithContinuation = ["view_channel_videos", "view_channel_streams", "view_channel_playlists"]
+        actionsWithNextPage = ["user_feed", "view_playlist", "view_user_playlist"]
         action = self.args.get("action", [None])[0]
         channel_id = self.args.get("channel_id", [None])[0]
         playlist_id = self.args.get("playlist_id", [None])[0]
-        nextPage = self.get_page_argument() + 1
-        if(action in actionsWithNextPage):
-            npUrl = self.build_url(action, page=nextPage, channel_id=channel_id, playlist_id=playlist_id)
-            list_item = xbmcgui.ListItem(f"Page {nextPage}")
-            self.add_directory_item(url=npUrl, listitem=list_item, isFolder=True)
+        if continuation_token:
+            if isinstance(continuation_token, str) and action in actionsWithContinuation:
+                npUrl = self.build_url(action, continuation=continuation_token, channel_id=channel_id, playlist_id=playlist_id)
+                list_item = xbmcgui.ListItem("Next Page")
+                self.add_directory_item(url=npUrl, listitem=list_item, isFolder=True)
+            elif action in actionsWithNextPage:
+                nextPage = self.get_page_argument() + 1
+                npUrl = self.build_url(action, page=nextPage, channel_id=channel_id, playlist_id=playlist_id)
+                list_item = xbmcgui.ListItem(f"Page {nextPage}")
+                self.add_directory_item(url=npUrl, listitem=list_item, isFolder=True)
         self.end_of_directory()
 
     def get_page_argument(self) -> int:
@@ -191,16 +200,16 @@ class InvidiousPlugin:
 
         self.end_of_directory()
 
-    def display_channel_videos(self, channel_id, page=1):
-        videos = self.api_client.fetch_channel_list(channel_id)
+    def display_channel_videos(self, channel_id, continuation=None):
+        videos = self.api_client.fetch_channel_list(channel_id, continuation)
         self.display_search_results(videos)
 
-    def display_channel_streams(self, channel_id, page=1):
-        streams = self.api_client.fetch_channel_streams(channel_id)
+    def display_channel_streams(self, channel_id, continuation=None):
+        streams = self.api_client.fetch_channel_streams(channel_id, continuation)
         self.display_search_results(streams)
 
-    def display_channel_playlists(self, channel_id, page=1):
-        playlists = self.api_client.fetch_channel_playlists(channel_id)
+    def display_channel_playlists(self, channel_id, continuation=None):
+        playlists = self.api_client.fetch_channel_playlists(channel_id, continuation)
         self.display_search_results(playlists)
 
     def display_playlist_list(self, playlist_id, page: int = 1):
@@ -293,11 +302,11 @@ class InvidiousPlugin:
             elif action == "view_channel":
                 self.display_channel_list(self.args["channel_id"][0])
             elif action == "view_channel_videos":
-                self.display_channel_videos(self.args["channel_id"][0], self.get_page_argument())
+                self.display_channel_videos(self.args["channel_id"][0], self.args.get("continuation", [None])[0])
             elif action == "view_channel_streams":
-                self.display_channel_streams(self.args["channel_id"][0], self.get_page_argument())
+                self.display_channel_streams(self.args["channel_id"][0], self.args.get("continuation", [None])[0])
             elif action == "view_channel_playlists":
-                self.display_channel_playlists(self.args["channel_id"][0], self.get_page_argument())
+                self.display_channel_playlists(self.args["channel_id"][0], self.args.get("continuation", [None])[0])
             elif action == "view_playlist":
                 page = self.get_page_argument()
                 self.display_playlist_list(self.args["playlist_id"][0], page)
