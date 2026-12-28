@@ -219,7 +219,7 @@ class InvidiousAPIClient:
                     item["authorVerified"],
                     item["videoCount"],
                     False,
-                    item["updated"]
+                    item.get("updated", 0)
                 )
             else:
                 xbmc.log(
