@@ -179,8 +179,6 @@ class InvidiousPlugin:
         self.display_search_results(results)
 
     def display_channel_list(self, channel_id):
-        info = self.api_client.fetch_channel_info(channel_id)
-
         sections = [
             (self.addon.getLocalizedString(30023), "view_channel_videos"),
             (self.addon.getLocalizedString(30024), "view_channel_streams"),
