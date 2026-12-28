@@ -179,8 +179,19 @@ class InvidiousPlugin:
         self.display_search_results(results)
 
     def display_channel_list(self, channel_id):
-        videos = self.api_client.fetch_channel_list(channel_id)
-        self.display_search_results(videos)
+        info = self.api_client.fetch_channel_info(channel_id)
+
+        sections = [
+            (self.addon.getLocalizedString(30023), "view_channel_videos"),
+            (self.addon.getLocalizedString(30024), "view_channel_streams"),
+            (self.addon.getLocalizedString(30025), "view_channel_playlists"),
+        ]
+        for label, action in sections:
+            url = self.build_url(action, channel_id=channel_id)
+            list_item = xbmcgui.ListItem(label)
+            self.add_directory_item(url=url, listitem=list_item, isFolder=True)
+
+        self.end_of_directory()
 
     def display_playlist_list(self, playlist_id, page: int = 1):
         videos = self.api_client.fetch_playlist_list(playlist_id, page)

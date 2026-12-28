@@ -107,3 +107,15 @@ msgstr ""
 msgctxt "#30022"
 msgid "Proxy videos"
 msgstr ""
+
+msgctxt "#30023"
+msgid "Videos"
+msgstr ""
+
+msgctxt "#30024"
+msgid "Live Streams"
+msgstr ""
+
+msgctxt "#30025"
+msgid "Playlists"
+msgstr ""

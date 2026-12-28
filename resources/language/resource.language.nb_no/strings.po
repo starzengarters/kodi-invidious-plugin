@@ -111,3 +111,15 @@ msgstr ""
 msgctxt "#30022"
 msgid "Proxy videos"
 msgstr "Bruk mellomtjener for videoer"
+
+msgctxt "#30023"
+msgid "Videos"
+msgstr "Videoer"
+
+msgctxt "#30024"
+msgid "Live Streams"
+msgstr "Direktesendinger"
+
+msgctxt "#30025"
+msgid "Playlists"
+msgstr "Spillelister"
