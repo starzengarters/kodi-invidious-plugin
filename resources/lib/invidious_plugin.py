@@ -151,7 +151,7 @@ class InvidiousPlugin:
                 if not result.isListed:
                     url = self.build_url("view_user_playlist", playlist_id=result.id)
                 self.add_directory_item(url=url, listitem=list_item, isFolder=True)
-        actionsWithNextPage = ["user_feed", "view_playlist", "view_channel", "view_user_playlist"]
+        actionsWithNextPage = ["user_feed", "view_playlist", "view_channel_videos", "view_channel_streams", "view_channel_playlists", "view_user_playlist"]
         action = self.args.get("action", [None])[0]
         channel_id = self.args.get("channel_id", [None])[0]
         playlist_id = self.args.get("playlist_id", [None])[0]
@@ -294,6 +294,12 @@ class InvidiousPlugin:
                 self.play_video(self.args["video_id"][0])
             elif action == "view_channel":
                 self.display_channel_list(self.args["channel_id"][0])
+            elif action == "view_channel_videos":
+                self.display_channel_videos(self.args["channel_id"][0], self.get_page_argument())
+            elif action == "view_channel_streams":
+                self.display_channel_streams(self.args["channel_id"][0], self.get_page_argument())
+            elif action == "view_channel_playlists":
+                self.display_channel_playlists(self.args["channel_id"][0], self.get_page_argument())
             elif action == "view_playlist":
                 page = self.get_page_argument()
                 self.display_playlist_list(self.args["playlist_id"][0], page)
