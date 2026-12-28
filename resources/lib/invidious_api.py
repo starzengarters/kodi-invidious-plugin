@@ -294,7 +294,23 @@ class InvidiousAPIClient:
 
         data = subscriptions_response.json()
         for author in data:
-            yield self.fetch_channel_info(author["authorId"])
+            thumbnails = author.get("authorThumbnails")
+            if thumbnails:
+                thumbnail_url = sorted(
+                    thumbnails, key=lambda t: t["height"], reverse=True
+                )[0]["url"]
+            else:
+                thumbnail_url = ""
+
+            yield ChannelSearchResult(
+                "channel",
+                author["authorId"],
+                thumbnail_url,
+                author["author"],
+                author.get("description", ""),
+                author.get("authorVerified", False),
+                author.get("subCount", 0),
+            )
 
     def fetch_channel_info(self, channel_id: str) -> ChannelSearchResult:
         response = self._make_get_request(f"channels/{channel_id}")
