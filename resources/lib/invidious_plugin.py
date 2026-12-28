@@ -193,6 +193,18 @@ class InvidiousPlugin:
 
         self.end_of_directory()
 
+    def display_channel_videos(self, channel_id, page=1):
+        videos = self.api_client.fetch_channel_list(channel_id)
+        self.display_search_results(videos)
+
+    def display_channel_streams(self, channel_id, page=1):
+        streams = self.api_client.fetch_channel_streams(channel_id)
+        self.display_search_results(streams)
+
+    def display_channel_playlists(self, channel_id, page=1):
+        playlists = self.api_client.fetch_channel_playlists(channel_id)
+        self.display_search_results(playlists)
+
     def display_playlist_list(self, playlist_id, page: int = 1):
         videos = self.api_client.fetch_playlist_list(playlist_id, page)
         self.display_search_results(videos)
